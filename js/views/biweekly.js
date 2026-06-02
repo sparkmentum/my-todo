@@ -1,7 +1,7 @@
 // 2주(14칸) 뷰 — 일~토 2줄 그리드. 각 칸: 날짜 헤더 + 정렬된 todo 목록 + 입력창.
 
 import { biweeklyKeys, shortLabel, weekdayKo, todayKey } from '../dates.js'
-import { sortDayTodos } from '../model.js'
+import { sortDayTodos, isMeeting, MEETING_COLORS } from '../model.js'
 import { renderTodoItem } from './todoItem.js'
 
 export function renderBiweekly(container, { anchorKey, todosByDate, handlers }) {
@@ -32,8 +32,12 @@ function renderDayCell(key, today, todos, handlers) {
 
   const list = document.createElement('ul')
   list.className = 'cell__list'
+  let meetingIdx = 0
   for (const todo of sortDayTodos(todos)) {
-    list.appendChild(renderTodoItem(todo, handlers))
+    const opts = isMeeting(todo)
+      ? { ...handlers, colorIndex: meetingIdx++ % MEETING_COLORS }
+      : handlers
+    list.appendChild(renderTodoItem(todo, opts))
   }
   cell.appendChild(list)
 
@@ -48,6 +52,7 @@ function renderInput(key, handlers) {
   input.type = 'text'
   input.className = 'cell__input'
   input.placeholder = '+ 할 일'
+  input.dataset.date = key
   input.setAttribute('aria-label', `${key} 할 일 추가`)
   form.appendChild(input)
   form.addEventListener('submit', (e) => {

@@ -2,7 +2,7 @@
 // 2주 뷰와 동일한 셀 구조를 쓰되 다른 달의 칸은 흐리게 표시.
 
 import { monthGrid, shortLabel, weekdayKo, todayKey, WEEKDAYS_KO } from '../dates.js'
-import { sortDayTodos } from '../model.js'
+import { sortDayTodos, isMeeting, MEETING_COLORS } from '../model.js'
 import { renderTodoItem } from './todoItem.js'
 
 export function renderMonthly(container, { year, month, todosByDate, handlers }) {
@@ -49,8 +49,12 @@ function renderDayCell(key, today, inThisMonth, todos, handlers) {
 
   const list = document.createElement('ul')
   list.className = 'cell__list'
+  let meetingIdx = 0
   for (const todo of sortDayTodos(todos)) {
-    list.appendChild(renderTodoItem(todo, handlers))
+    const opts = isMeeting(todo)
+      ? { ...handlers, colorIndex: meetingIdx++ % MEETING_COLORS }
+      : handlers
+    list.appendChild(renderTodoItem(todo, opts))
   }
   cell.appendChild(list)
 
@@ -65,6 +69,7 @@ function renderInput(key, handlers) {
   input.type = 'text'
   input.className = 'cell__input'
   input.placeholder = '+'
+  input.dataset.date = key
   input.setAttribute('aria-label', `${key} 할 일 추가`)
   form.appendChild(input)
   form.addEventListener('submit', (e) => {

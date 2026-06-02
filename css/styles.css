@@ -211,7 +211,7 @@ button { font-family: inherit; cursor: pointer; }
 .todo:hover .todo__del { visibility: visible; }
 .todo__del:hover { color: var(--warn); }
 
-/* 회의/미팅 고정 일정 강조 */
+/* 고정 일정(시간 있는 항목) 강조 — Vitra DSW 카드 톤 파스텔 4색 */
 .todo--meeting {
   background: var(--bg-meeting);
   border-left: 3px solid var(--ink);
@@ -219,6 +219,28 @@ button { font-family: inherit; cursor: pointer; }
   margin-left: -8px;
   padding-right: 4px;
 }
+.todo--c0 { background: #f4d9d6; border-left-color: #d4837a; } /* 분홍(Red) */
+.todo--c1 { background: #dde1f2; border-left-color: #8b95d4; } /* 라벤더(Blue) */
+.todo--c2 { background: #f6efcc; border-left-color: #cdb84e; } /* 노랑(Yellow) */
+.todo--c3 { background: #dcead6; border-left-color: #87bd7f; } /* 초록(Green) */
+.todo--c0.todo--done, .todo--c1.todo--done,
+.todo--c2.todo--done, .todo--c3.todo--done { background: var(--bg-muted); } /* 완료 시 음영 우선 */
+
+.todo__text { cursor: text; }
+.todo__body { word-break: break-word; }
+
+/* 인라인 수정 입력 */
+.todo--editing { padding: 2px 0; background: none; border-left: none; margin-left: 0; }
+.todo__edit {
+  width: 100%;
+  border: 1px solid var(--ink);
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.todo__edit:focus { outline: none; }
 
 /* 완료 항목 */
 .todo--done .todo__check { background: var(--ink); }

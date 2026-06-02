@@ -1,7 +1,7 @@
 // 앱 진입점 — 부팅(이월 정산), 뷰 상태 관리, 이벤트 바인딩, 알림 폴링.
 
 import * as store from './store.js'
-import { createTodo, toggleDone } from './model.js'
+import { createTodo, toggleDone, applyEdit } from './model.js'
 import { todayKey, addDays, fromKey, biweeklyKeys, monthLabel } from './dates.js'
 import { runRollover } from './rollover.js'
 import { renderBiweekly } from './views/biweekly.js'
@@ -19,6 +19,9 @@ const ui = {
 }
 
 const el = {}
+
+// 추가 직후 같은 날짜 입력칸에 포커스를 되돌려 연속 입력이 가능하게 한다.
+let pendingFocusDate = null
 
 function cacheEls() {
   el.view = document.getElementById('view')
@@ -40,6 +43,7 @@ function cacheEls() {
 // ---- todo 핸들러 ----
 const handlers = {
   onAdd: (dateKey, textValue) => {
+    pendingFocusDate = dateKey // 추가 후 같은 칸에 다시 포커스
     store.addTodo(createTodo(dateKey, textValue, new Date().toISOString()))
   },
   onToggle: (id) => {
@@ -48,6 +52,10 @@ const handlers = {
   onDelete: (id) => {
     store.removeTodo(id)
   },
+  onEdit: (id, text) => {
+    store.replaceTodo(id, (t) => applyEdit(t, text))
+  },
+  rerender: () => render(),
 }
 
 function todosByDate() {
@@ -71,6 +79,13 @@ function render() {
   }
   el.toggleBi.classList.toggle('is-active', ui.mode === 'biweekly')
   el.toggleMo.classList.toggle('is-active', ui.mode === 'monthly')
+
+  // 추가 직후 해당 날짜 입력칸으로 포커스 복원 (연속 입력)
+  if (pendingFocusDate) {
+    const input = el.view.querySelector(`.cell__input[data-date="${pendingFocusDate}"]`)
+    if (input) input.focus()
+    pendingFocusDate = null
+  }
 }
 
 function labelOf(key) {
