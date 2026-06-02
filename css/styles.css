@@ -26,7 +26,12 @@ html, body {
   font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
+
+/* 노치/홈바 안전영역 (viewport-fit=cover) */
+.topbar { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.view { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 
 button { font-family: inherit; cursor: pointer; }
 
@@ -377,12 +382,44 @@ button { font-family: inherit; cursor: pointer; }
 .auto-status--done { color: var(--ink-faint); border-color: var(--line-soft); }
 .auto-text { flex: 1; }
 
-/* ---------- 반응형 ---------- */
+/* ---------- 터치 기기: hover가 없으므로 삭제 버튼 상시 노출 ---------- */
+@media (hover: none) {
+  .todo__del { visibility: visible; color: var(--ink-faint); }
+}
+
+/* ---------- 반응형 (모바일) ---------- */
 @media (max-width: 720px) {
+  :root { --space: 12px; }
+
+  /* 상단바: 세로 정렬 + 컨트롤 전체폭 */
+  .topbar { flex-direction: column; align-items: stretch; gap: 12px; padding-top: 16px; }
+  .topbar__brand h1 { font-size: 26px; }
+  .topbar__controls { gap: 10px; justify-content: space-between; }
+  .period { flex: 1; justify-content: center; }
+  .period__label { min-width: 0; flex: 1; }
+  .actions { width: 100%; }
+  .actions .text-btn { flex: 1; text-align: center; }
+
+  /* 2주 뷰: 1열, 높이는 내용에 맞게(빈 날은 작게) */
   .grid--biweekly { grid-template-columns: 1fr; }
+  .grid--biweekly .cell { min-height: auto; }
+
+  /* 월 뷰: 7열 유지(개요용), 입력은 2주 뷰에서 */
   .grid--month { grid-template-columns: repeat(7, 1fr); }
-  .grid--month .cell { min-height: 80px; font-size: 11px; }
+  .grid--month .cell { min-height: 64px; padding: 5px 4px; }
   .grid--month .cell__form { display: none; }
-  .topbar { flex-direction: column; align-items: flex-start; }
-  .bar-row { grid-template-columns: 90px 1fr 64px; }
+  .grid--month .todo__del, .grid--month .todo__check { display: none; }
+  .grid--month .todo { font-size: 11px; padding: 2px 0; }
+
+  /* 터치 영역 확대 */
+  .todo { padding: 7px 0; font-size: 15px; }
+  .todo__check { width: 22px; height: 22px; font-size: 13px; }
+  .todo__del { width: 28px; font-size: 20px; }
+
+  /* iOS 입력 시 자동 확대 방지: 입력 폰트 16px 이상 */
+  .cell__input, .todo__edit { font-size: 16px; }
+  .cell__input { padding: 8px 2px; }
+
+  .bar-row { grid-template-columns: 88px 1fr 60px; }
+  .panel { padding: 3vh 10px; }
 }
