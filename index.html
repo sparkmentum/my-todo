@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TODO TRACKER — 미루기 추적</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <h1>TODO<br />TRACKER</h1>
+        <p class="topbar__sub">하루에 얼마나 미루는지 추적하기</p>
+      </div>
+
+      <nav class="topbar__controls">
+        <div class="seg" role="group" aria-label="보기 전환">
+          <button id="toggle-biweekly" class="seg__btn is-active" type="button">2주</button>
+          <button id="toggle-monthly" class="seg__btn" type="button">월</button>
+        </div>
+
+        <div class="period">
+          <button id="nav-prev" class="icon-btn" type="button" aria-label="이전">‹</button>
+          <span id="period-label" class="period__label">—</span>
+          <button id="nav-next" class="icon-btn" type="button" aria-label="다음">›</button>
+          <button id="nav-today" class="text-btn" type="button">오늘</button>
+        </div>
+
+        <div class="actions">
+          <button id="btn-stats" class="text-btn" type="button">통계</button>
+          <button id="btn-retro" class="text-btn" type="button">회고하기</button>
+          <button id="btn-notify" class="text-btn" type="button">알림 켜기</button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="view" class="view"></main>
+
+    <!-- 통계 / 회고 패널 -->
+    <div id="panel" class="panel" aria-hidden="true">
+      <div class="panel__card" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+        <header class="panel__head">
+          <h2 id="panel-title">통계</h2>
+          <button id="panel-close" class="icon-btn" type="button" aria-label="닫기">✕</button>
+        </header>
+        <div id="panel-body" class="panel__body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

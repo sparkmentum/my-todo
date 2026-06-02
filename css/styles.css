@@ -1,0 +1,366 @@
+/* TODO TRACKER — MIT Technology Review 풍 미니멀: 흑백, 얇은 선, 점선 구분, 넉넉한 여백. */
+
+:root {
+  --ink: #111;
+  --ink-soft: #888;
+  --ink-faint: #bbb;
+  --line: #111;
+  --line-soft: #ddd;
+  --bg: #fff;
+  --bg-muted: #fafafa;
+  --bg-meeting: #f0f0f0;
+  --warn: #c0392b;
+  --space: 16px;
+  --radius: 0;
+  --font: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------- 상단바 ---------- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space);
+  padding: 24px var(--space) 16px;
+  border-bottom: 2px solid var(--line);
+}
+.topbar__brand h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+.topbar__sub {
+  margin: 6px 0 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+.topbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+/* 세그먼트(2주/월) */
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg__btn {
+  border: none;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 7px 16px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.seg__btn + .seg__btn { border-left: 1px solid var(--line); }
+.seg__btn.is-active { background: var(--ink); color: var(--bg); }
+
+/* 기간 네비 */
+.period { display: inline-flex; align-items: center; gap: 8px; }
+.period__label {
+  min-width: 130px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+.icon-btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  width: 30px;
+  height: 30px;
+  line-height: 1;
+  font-size: 16px;
+  color: var(--ink);
+}
+.icon-btn:hover { background: var(--ink); color: var(--bg); }
+
+.actions { display: inline-flex; gap: 8px; }
+.text-btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 7px 12px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.text-btn:hover { background: var(--ink); color: var(--bg); }
+.text-btn.is-active { background: var(--ink); color: var(--bg); }
+.text-btn:disabled { color: var(--ink-faint); border-color: var(--line-soft); cursor: default; }
+
+/* ---------- 그리드 ---------- */
+.view { padding: var(--space); }
+
+.grid { display: grid; gap: 0; }
+.grid--biweekly { grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.grid--month { grid-template-columns: repeat(7, 1fr); }
+.grid--month.dow-row { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+
+/* 요일 헤더(월 뷰) */
+.dow-cell {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+  background: var(--bg-muted);
+}
+.dow-cell--sun { color: var(--warn); }
+.dow-cell--sat { color: var(--ink-soft); }
+
+/* 날짜 칸 */
+.cell {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 150px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.cell--month { min-height: 120px; }
+.cell--muted { background: var(--bg-muted); color: var(--ink-faint); }
+.cell--today { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.cell__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.cell__date { font-weight: 700; font-size: 13px; }
+.cell__dow { font-size: 11px; color: var(--ink-soft); letter-spacing: 1px; }
+.cell--sun .cell__date { color: var(--warn); }
+
+/* ---------- todo 항목 ---------- */
+.cell__list { list-style: none; margin: 0; padding: 0; flex: 1; }
+
+.todo {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--line-soft);
+  font-size: 13px;
+}
+.todo__check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--bg);
+  padding: 0;
+}
+.todo__text {
+  flex: 1;
+  word-break: break-word;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+.todo__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.todo__defer {
+  font-size: 10px;
+  color: var(--warn);
+  border: 1px solid var(--warn);
+  padding: 0 3px;
+  letter-spacing: 0.3px;
+}
+.todo__del {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  visibility: hidden;
+}
+.todo:hover .todo__del { visibility: visible; }
+.todo__del:hover { color: var(--warn); }
+
+/* 회의/미팅 고정 일정 강조 */
+.todo--meeting {
+  background: var(--bg-meeting);
+  border-left: 3px solid var(--ink);
+  padding-left: 5px;
+  margin-left: -8px;
+  padding-right: 4px;
+}
+
+/* 완료 항목 */
+.todo--done .todo__check { background: var(--ink); }
+.todo--done .todo__text { text-decoration: line-through; color: var(--ink-faint); }
+.todo--done { color: var(--ink-faint); }
+
+/* 입력창 */
+.cell__form { margin-top: 6px; }
+.cell__input {
+  width: 100%;
+  border: none;
+  border-top: 1px dotted var(--line-soft);
+  padding: 5px 2px;
+  font-size: 12px;
+  font-family: inherit;
+  background: transparent;
+  color: var(--ink);
+}
+.cell__input:focus { outline: none; border-top-color: var(--ink); }
+.cell__input::placeholder { color: var(--ink-faint); }
+
+/* ---------- 패널(통계/회고) ---------- */
+.panel {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 16px;
+  z-index: 50;
+}
+.panel.is-open { display: flex; }
+.panel__card {
+  background: var(--bg);
+  border: 2px solid var(--line);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.panel__head h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.panel__body { padding: 18px; overflow: auto; }
+
+.stats__title {
+  margin: 22px 0 10px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.stats__title:first-child { margin-top: 0; }
+.empty { color: var(--ink-soft); font-size: 13px; }
+
+/* 표 */
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th, .table td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.table th {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+}
+.table td:not(:first-child), .table th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.num-warn { color: var(--warn); font-weight: 700; }
+
+/* 가장 오래 미룬 */
+.deferred-list { list-style: none; margin: 0; padding: 0; }
+.deferred-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.deferred-days {
+  flex: none;
+  min-width: 52px;
+  font-weight: 800;
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+.deferred-text { flex: 1; }
+.deferred-origin { flex: none; font-size: 11px; color: var(--ink-soft); }
+
+/* 회고 막대 */
+.retro__hint { font-size: 12px; color: var(--ink-soft); margin: 0 0 12px; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 120px 1fr 80px; align-items: center; gap: 10px; }
+.bar-label { font-size: 12px; }
+.bar-track { height: 10px; background: var(--bg-muted); border: 1px solid var(--line-soft); }
+.bar-fill { display: block; height: 100%; background: var(--ink); }
+.bar-value { font-size: 11px; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* 자동화 후보 */
+.auto-list { list-style: none; margin: 0; padding: 0; }
+.auto-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--line-soft);
+  font-size: 13px;
+}
+.auto-status {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+}
+.auto-status--done { color: var(--ink-faint); border-color: var(--line-soft); }
+.auto-text { flex: 1; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 720px) {
+  .grid--biweekly { grid-template-columns: 1fr; }
+  .grid--month { grid-template-columns: repeat(7, 1fr); }
+  .grid--month .cell { min-height: 80px; font-size: 11px; }
+  .grid--month .cell__form { display: none; }
+  .topbar { flex-direction: column; align-items: flex-start; }
+  .bar-row { grid-template-columns: 90px 1fr 64px; }
+}
