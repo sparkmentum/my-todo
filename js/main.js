@@ -34,6 +34,7 @@ function cacheEls() {
   el.statsBtn = document.getElementById('btn-stats')
   el.retroBtn = document.getElementById('btn-retro')
   el.notifyBtn = document.getElementById('btn-notify')
+  el.authBtn = document.getElementById('btn-auth')
   el.panel = document.getElementById('panel')
   el.panelBody = document.getElementById('panel-body')
   el.panelTitle = document.getElementById('panel-title')
@@ -169,6 +170,60 @@ async function onNotifyClick() {
   }
 }
 
+// ---- 로그인/동기화 ----
+let currentUser = null
+let authApi = null // 동기화 모듈 로드 성공 시 auth.js 네임스페이스
+
+function updateAuthBtn(user) {
+  el.authBtn.textContent = user ? '로그아웃' : '로그인'
+  el.authBtn.classList.toggle('is-active', Boolean(user))
+  el.authBtn.title = user ? user.email || '' : ''
+}
+
+async function onAuthClick() {
+  if (!authApi) return
+  try {
+    if (currentUser) await authApi.signOutUser()
+    else await authApi.signIn()
+  } catch (error) {
+    alert(error.message)
+  }
+}
+
+// 부팅 정산(이월)은 로그인 상태가 확정된 뒤 1회만 실행한다.
+// (로그인 전 로컬 lastOpenDate로 미리 정산하면 기기 간 이월 중복이 생길 수 있어 막는다.)
+let appSettled = false
+function settleOnce() {
+  if (appSettled) return
+  appSettled = true
+  runRollover({
+    getTodos: store.getTodos,
+    setTodos: store.setTodos,
+    setLastOpenDate: store.setLastOpenDate,
+    lastOpenDate: store.getState().lastOpenDate,
+  })
+}
+
+// Firebase는 CDN에서 동적 로드한다. 실패(오프라인/차단)해도 앱은 로컬 전용으로 계속 동작한다.
+async function initSync() {
+  try {
+    const [auth, sync] = await Promise.all([import('./auth.js'), import('./sync.js')])
+    authApi = auth
+    el.authBtn.disabled = false
+    el.authBtn.addEventListener('click', onAuthClick)
+    auth.onChange((user) => {
+      currentUser = user
+      updateAuthBtn(user)
+      sync.handleAuthChange(user, settleOnce)
+    })
+  } catch (error) {
+    console.error('동기화 모듈 로드 실패 — 로컬 전용으로 동작합니다:', error)
+    el.authBtn.textContent = '동기화 불가'
+    el.authBtn.disabled = true
+    settleOnce()
+  }
+}
+
 // ---- 부팅 ----
 function bindEvents() {
   el.toggleBi.addEventListener('click', () => setMode('biweekly'))
@@ -192,15 +247,12 @@ function boot() {
   cacheEls()
   bindEvents()
 
-  runRollover({
-    getTodos: store.getTodos,
-    setTodos: store.setTodos,
-    setLastOpenDate: store.setLastOpenDate,
-    lastOpenDate: store.getState().lastOpenDate,
-  })
-
   store.subscribe(render)
-  render()
+  render() // 로컬 캐시를 즉시 표시(동기화 완료 전에도 빈 화면이 아니도록)
+
+  initSync()
+  // 안전망: 동기화가 어떤 이유로든 응답하지 않아도 정산은 진행한다(멱등).
+  setTimeout(settleOnce, 5000)
 
   updateNotifyBtn()
   // 이미 권한이 있으면 폴링 자동 시작

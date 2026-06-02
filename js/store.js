@@ -31,6 +31,9 @@ function persist(state) {
 let state = load()
 const subscribers = new Set()
 
+// 로컬 변경을 외부(클라우드 동기화)로 흘려보내는 싱크. 미설정 시 로컬 전용으로 동작.
+let remoteSink = null
+
 function notify() {
   subscribers.forEach((fn) => fn(state))
 }
@@ -38,6 +41,20 @@ function notify() {
 // state를 (불변으로) 갱신하는 헬퍼. updater는 새 state를 반환해야 한다.
 function update(updater) {
   state = updater(state)
+  persist(state)
+  notify()
+  remoteSink?.(state) // 사용자 기인 변경만 클라우드로 푸시 (hydrate는 제외)
+}
+
+// 클라우드 동기화 싱크 등록/해제. fn(state) 형태이며 null이면 로컬 전용.
+export function setRemoteSink(fn) {
+  remoteSink = fn
+}
+
+// 외부(클라우드)에서 받은 상태로 통째 교체 — 로컬 캐시에 저장하고 구독자에게 통지하되,
+// remoteSink는 호출하지 않아 클라우드로 되쓰는 에코를 막는다.
+export function hydrate(nextState) {
+  state = { ...initialState(), ...nextState }
   persist(state)
   notify()
 }
